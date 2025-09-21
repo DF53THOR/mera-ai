@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mera Beta 0.1 - PC Bileşenleri Asistanı</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Hoşgeldin Animasyonu */
+        .welcome-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            flex-direction: column;
+        }
+
+        .animation-content {
+            text-align: center;
+            color: white;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-size: 4rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-20px); }
+            60% { transform: translateY(-10px); }
+        }
+
+        .welcome-animation h1 {
+            font-size: 2rem;
+            margin-bottom: 30px;
+            font-weight: 300;
+            animation: slideInFromLeft 1.5s ease-out;
+        }
+
+        @keyframes slideInFromLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: white;
+            border-radius: 2px;
+            animation: loading 2s ease-in-out forwards;
+        }
+
+        @keyframes loading {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* Ana Konteyner */
+        .container {
+            width: 90%;
+            max-width: 800px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+            animation: containerSlideIn 0.8s ease-out;
+        }
+
+        @keyframes containerSlideIn {
+            from { 
+                opacity: 0;
+                transform: translateY(30px) scale(0.95);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 5px solid #fdbb2d;
+            position: relative;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        header p {
+            margin: 10px 0 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        #all-questions-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 10px 15px;
+            background: linear-gradient(to bottom, #fdbb2d, #f46b45);
+            color: #2c3e50;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        #all-questions-btn:hover {
+            background: linear-gradient(to bottom, #ffcc44, #f57c50);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .chat-container {
+            padding: 25px;
+        }
+
+        .chat-box {
+            height: 400px;
+            overflow-y: auto;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            background-color: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Mesaj Animasyonları */
+        .message {
+            padding: 15px;
+            border-radius: 12px;
+            max-width: 85%;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: messageAppear 0.4s ease-out forwards;
+        }
+
+        @keyframes messageAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user-message {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            margin-left: auto;
+            animation-delay: 0.1s;
+        }
+
+        .message.ai-message {
+            background: linear-gradient(to right, #e0e0e0, #f0f0f0);
+            color: #333;
+            border-left: 4px solid #2c3e50;
+            animation-delay: 0.2s;
+        }
+
+        .message-header {
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+
+        .user-message .message-header {
+            color: #e0e0e0;
+            text-align: right;
+        }
+
+        .message p {
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        /* Yazım Animasyonu */
+        .typing-animation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 20px;
+        }
+
+        .typing-animation span {
+            height: 8px;
+            width: 8px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-animation span:nth-child(1) { animation-delay: 0s; }
+        .typing-animation span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-animation span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-5px); }
+        }
+
+        .input-area {
+            display: flex;
+            gap: 15px;
+        }
+
+        #user-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        #user-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+            transform: translateY(-2px);
+        }
+
+        #send-btn {
+            padding: 15px 25px;
+            background: linear-gradient(to bottom, #2c3e50, #1a252f);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 100px;
+        }
+
+        #send-btn:hover {
+            background: linear-gradient(to bottom, #3498db, #2c3e50);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #send-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Modal stilleri */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            padding: 20px;
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        .close {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #fdbb2d;
+        }
+
+        .modal-body {
+            padding: 20px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .questions-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .question-item {
+            padding: 12px 15px;
+            background-color: #f5f5f5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-left: 4px solid #3498db;
+        }
+
+        .question-item:hover {
+            background-color: #e9f7fe;
+            transform: translateX(5px);
+        }
+
+        /* Kaydırma çubuğu stilleri */
+        .chat-box::-webkit-scrollbar,
+        .modal-body::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-box::-webkit-scrollbar-track,
+        .modal-body::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb,
+        .modal-body::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+        }
+
+        .chat-box::-webkit-scrollbar-thumb:hover,
+        .modal-body::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Responsive tasarım */
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+            }
+            
+            header {
+                padding: 15px;
+            }
+            
+            header h1 {
+                font-size: 22px;
+            }
+            
+            #all-questions-btn {
+                position: relative;
+                top: unset;
+                right: unset;
+                margin: 15px 0 0;
+                width: 100%;
+            }
+            
+            .chat-container {
+                padding: 15px;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+            
+            .input-area {
+                flex-direction: column;
+            }
+            
+            #send-btn {
+                width: 100%;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 10% auto;
+            }
+            
+            .logo {
+                font-size: 3rem;
+            }
+            
+            .welcome-animation h1 {
+                font-size: 1.5rem;
+            }
+            
+            .loading-bar {
+                width: 250px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hoşgeldin Animasyonu -->
+    <div id="welcome-animation" class="welcome-animation">
+        <div class="animation-content">
+            <div class="logo">Mera β 0.1</div>
+            <h1>PC Bileşenleri Asistanına Hoşgeldiniz</h1>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container" style="display: none;">
+        <header>
+            <h1>Mera Beta 0.1 - PC Bileşenleri Asistanı</h1>
+            <p>Hoşgeldiniz! Ben Mera, PC bileşenleri hakkında sorularınızı yanıtlayabilirim</p>
+            <button id="all-questions-btn">Tüm Sorular</button>
+        </header>
+
+        <div class="chat-container">
+            <div id="chat-box" class="chat-box">
+                <!-- İlk mesaj JavaScript ile eklenecek -->
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="Sorunuzu buraya yazın...">
+                <button id="send-btn">
+                    <span class="btn-text">Gönder</span>
+                    <span class="btn-loading" style="display: none;">
+                        <div class="typing-animation">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </span>
+                </button>
+            </div>
+        </div>
+
+        <div id="questions-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Sorabileceğiniz Sorular</h2>
+                    <span class="close">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div id="questions-list" class="questions-list">
+                        <!-- Sorular JavaScript ile buraya eklenecek -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Basit veritabanı - PC bileşenleri hakkında sorular ve cevaplar
+        const knowledgeBase = [
+            {
+                question: "işlemci nedir",
+                answer: "İşlemci (CPU), bir bilgisayarın beyni olarak kabul edilir. Tüm hesaplamaları yapar ve diğer bileşenleri yönetir. Örneğin Intel Core i7 veya AMD Ryzen 7 gibi modeller popülerdir."
+            },
+            {
+                question: "ekran kartı ne işe yarar",
+                answer: "Ekran kartı (GPU), bilgisayarın görüntüleri monitöre aktarmasından sorumludur. Özellikle oyun ve grafik tasarımı için önemlidir. NVIDIA ve AMD başlıca ekran kartı üreticileridir."
+            },
+            {
+                question: "ram nedir",
+                answer: "RAM (Random Access Memory), bilgisayarın geçici veri depoladığı bellektir. Daha fazla RAM, daha hızlı çoklu görev yapabilme imkanı sağlar. 8GB günümüz için minimum, 16GB orta seviye, 32GB ve üzeri ise profesyonel kullanım için idealdir."
+            },
+            {
+                question: "ssd hdd farkı",
+                answer: "SSD'ler (Solid State Drive) daha hızlı, daha dayanıklı ve daha pahalıdır. HDD'ler (Hard Disk Drive) ise daha yavaş, daha hassas ama daha ucuza daha fazla depolama alanı sunar. SSD'ler işletim sistemi ve uygulamalar için, HDD'ler ise büyük dosyalar için idealdir."
+            },
+            {
+                question: "anakart nedir",
+                answer: "Anakart, tüm bilgisayar bileşenlerinin üzerine takıldığı ve birbiriyle iletişim kurmasını sağlayan ana devre kartıdır. Üzerinde işlemci yuvası, RAM slotları, genişleme yuvaları ve bağlantı noktaları bulunur."
+            },
+            {
+                question: "psu nedir",
+                answer: "PSU (Power Supply Unit), bilgisayara güç sağlayan birimdir. Diğer bileşenlere doğru voltajda elektrik dağıtır. Kaliteli bir güç kaynağı, sistem stabilitesi ve bileşenlerin ömrü için çok önemlidir."
+            },
+            {
+                question: "soğutma sistemi neden önemli",
+                answer: "Soğutma sistemi, bileşenlerin aşırı ısınmasını önleyerek performans kaybını ve donanım hasarını engeller. Hava soğutma ve sıvı soğutma olmak üzere iki temel türü vardır."
+            },
+            {
+                question: "oyun bilgisayarı için hangi bileşenler önemli",
+                answer: "Oyun bilgisayarları için en önemli bileşenler sırasıyla ekran kartı, işlemci ve yeterli miktarda RAM'dir. Ayrıca yüksek refresh rate'li monitör ve mekanik klavye de oyun deneyimini artırır."
+            },
+            {
+                question: "monitör seçerken nelere dikkat etmeli",
+                answer: "Monitör seçerken çözünürlük (1080p, 1440p, 4K), yenileme hızı (Hz), tepki süresi (ms), panel teknolojisi (IPS, VA, TN) ve ekran boyutuna dikkat edilmelidir."
+            },
+            {
+                question: "rgb nedir",
+                answer: "RGB (Red Green Blue), bilgisayar bileşenlerinde kullanılan aydınlatma sistemidir. Performans sağlamaz ama estetik görünüm için tercih edilir. Birçok bileşen yazılım aracılığıyla özelleştirilebilir RGB aydınlatmaya sahiptir."
+            },
+            {
+                question: "rtx 3060",
+                answer: "NVIDIA RTX 3060, orta seviye bir oyun ekran kartıdır. 12GB GDDR6 belleğe sahiptir ve 1080p ve 1440p çözünürlüklerde rahatlıkla oyun oynatabilir. Ray tracing teknolojisini destekler."
+            },
+            {
+                question: "rx 6600",
+                answer: "AMD Radeon RX 6600, NVIDIA'nın RTX 3060'ına rakip olarak çıkarılmış bir ekran kartıdır. 8GB GDDR6 belleğe sahiptir. 1080p oyun performansı oldukça iyidir ve genellikle fiyat/performans oranı yüksektir."
+            },
+            {
+                question: "i5 13400",
+                answer: "Intel Core i5-13400, 10 çekirdekli (6 performans + 4 verimlilik) bir işlemcidir. 16 iş parçacığına sahiptir ve oyunlar ile günlük kullanım için mükemmel bir performans sunar. DDR4 ve DDR5 bellekleri destekler."
+            },
+            {
+                question: "ryzen 5 5600x",
+                answer: "AMD Ryzen 5 5600X, 6 çekirdek 12 iş parçacıklı bir işlemcidir. 7nm mimarisi ile yüksek performans ve düşük güç tüketimi sunar. Oyun performansı oldukça iyidir và soğutucu ile birlikte gelir."
+            },
+            {
+                question: "rtx 4090",
+                answer: "NVIDIA RTX 4090, şu anda piyasadaki en güçlü tüketici sınıfı ekran kartıdır. 24GB GDDR6X belleğe sahiptir và 4K oyun, yapay zeka işlemleri ve profesyonel render işlemleri için idealdir. Yüksek güç tüketimi nedeniyle kaliteli bir güç kaynağı gerektirir."
+            },
+            {
+                question: "rx 7900 xtx",
+                answer: "AMD Radeon RX 7900 XTX, AMD'nin flagsip ekran kartıdır. 24GB GDDR6 belleğe sahiptir và NVIDIA'nın RTX 4080/4090 modelleriyle rekabet eder. Yüksek çözünürlüklü oyunlar ve içerik oluşturma için uygundur."
+            },
+            {
+                question: "i9 13900k",
+                answer: "Intel Core i9-13900K, Intel'in en güçlü tüketici sınıfı işlemcisidir. 24 çekirdek (8 performans + 16 verimlilik) ve 32 iş parçacığına sahiptir. Oyun, streaming ve içerik oluşturma için mükemmel performans sunar ancak yüksek güç tüketir ve güçlü soğutma gerektirir."
+            },
+            {
+                question: "ryzen 9 7950x",
+                answer: "AMD Ryzen 9 7950X, 16 çekirdek 32 iş parçacıklı bir işlemcidir. 5nm mimarisi ile yüksek performans sunar. Özellikle içerik oluşturma, render işlemleri ve profesyonel uygulamalar için idealdir. Yüksek saat hızları sayesinde oyun performansı da oldukça iyidir."
+            },
+            {
+                question: "32gb ram gerekli mi",
+                answer: "32GB RAM, günümüzde çoğu kullanıcı için gereğinden fazladır. Ancak profesyonel içerik oluşturma, video düzenleme, 3B modelleme, sanallaştırma veya çok sayıda uygulamayı aynı anda çalıştırma gibi işlemler yapıyorsanız 32GB RAM faydalı olacaktır. Sadece oyun ve ofis uygulamaları için 16GB genellikle yeterlidir."
+            },
+            {
+                question: "nvme ssd nedir",
+                answer: "NVMe SSD, geleneksel SATA SSD'lerden çok daha hızlı olan bir depolama birimidir. Doğrudan anakartın PCIe slotuna bağlanır ve çok yüksek okuma/yazma hızları sunar. Özellikle işletim sistemi, oyunlar ve büyük dosyalar için harika bir performans artışı sağlar."
+            },
+            {
+                question: "850w güç kaynağı yeterli mi",
+                answer: "850W güç kaynağı, çoğu yüksek performanslı sistem için yeterlidir. RTX 4080/4090 veya RX 7900 XTX gibi en üst düzey ekran kartları ve yüksek güç tüketen işlemciler kullanmıyorsanız 850W fazlasıyla yeterli olacaktır. Kaliteli markaları tercih etmek önemlidir."
+            },
+            {
+                question: "hangi anakartı almalıyım",
+                answer: "Hangi anakartı alacağınız, seçtiğiniz işlemciye ve ihtiyaçlarınıza bağlıdır. AMD işlemciler için B650 veya X670 chipsetli anakartlar, Intel işlemciler için B760 veya Z790 chipsetli anakartlar popüler seçeneklerdir. Bağlantı noktaları, RAM desteği, soğutma çözümleri ve genişleme yuvalarına dikkat edin."
+            },
+            {
+                question: "sıvı soğutma gerekli mi",
+                answer: "Sıvı soğutma, özellikle yüksek performanslı işlemciler için hava soğutmaya göre daha iyi soğutma performansı sağlar. Ancak çoğu kullanıcı için kaliteli bir hava soğutucu yeterli olacaktır. Sıvı soğutma daha pahalıdır ve kurulumu daha karmaşıktır, ancak estetik açıdan daha şık durur."
+            },
+            {
+                question: "144hz monitör ne işe yarar",
+                answer: "144Hz monitör, saniyede 144 kare gösterebilir. Standart 60Hz monitörlere göre çok daha akıcı bir görüntü sunar, özellikle oyunlarda büyük bir fark yaratır. Hareketli sahnelerde bulanıklık azalır ve daha responsive bir deneyim sunar."
+            },
+            {
+                question: "freesync vs g sync",
+                answer: "FreeSync AMD'nin, G-Sync ise NVIDIA'nın ekran kartı ve monitör senkronizasyon teknolojisidir. İkisi de ekran titremesini (screen tearing) önlemek için tasarlanmıştır. FreeSync genellikle daha uygun fiyatlı monitörlerde bulunurken, G-Sync daha pahalıdır ancak daha sıkı kalite kontrolünden geçer. G-Sync Compatible monitörler ise hem NVIDIA hem AMD ekran kartlarıyla çalışabilir."
+            },
+            {
+                question: "rtx 4060",
+                answer: "NVIDIA RTX 4060, 1080p gaming için tasarlanmış orta seviye bir ekran kartıdır. 8GB GDDR6 belleğe sahiptir ve DLSS 3 teknolojisi ile daha yüksek performans sunar. Enerji verimliliği önceki nesillere göre daha iyidir."
+            },
+            {
+                question: "rx 7600",
+                answer: "AMD Radeon RX 7600, 1080p gaming için tasarlanmış bir ekran kartıdır. 8GB GDDR6 belleğe sahiptir ve AMD'nin FSR teknolojisini destekler. Fiyat/performans oranı yüksektir."
+            },
+            {
+                question: "i7 13700k",
+                answer: "Intel Core i7-13700K, 16 çekirdek (8 performans + 8 verimlilik) ve 24 iş parçacıklı yüksek performanslı bir işlemcidir. Hem oyun hem de içerik oluşturma için mükemmel bir seçenektir."
+            },
+            {
+                question: "ryzen 7 7800x3d",
+                answer: "AMD Ryzen 7 7800X3D, 3D V-Cache teknolojisine sahip 8 çekirdek 16 iş parçacıklı bir işlemcidir. Özellikle oyun performansında çok güçlüdür ve yüksek FPS değerleri sunar."
+            },
+            {
+                question: "ddr4 ve ddr5 farkı",
+                answer: "DDR5, DDR4'e göre daha yüksek hız ve bant genişliği sunar. Ayrıca daha düşük güç tüketimi ve daha yüksek kapasite desteği vardır. Ancak DDR5 bellekler ve destekleyen anakartlar daha pahalıdır. DDR4 hala birçok kullanıcı için yeterli performans sunmaktadır."
+            },
+            {
+                question: "hangi windows sürümü daha iyi",
+                answer: "Windows 10 kararlılığı ile bilinirken, Windows 11 daha modern bir arayüz ve yeni özellikler sunar. Oyun performansı açısından aralarında çok büyük farklar yoktur. Donanımınız Windows 11 gereksinimlerini karşılıyorsa ve yeni arayüzü seviyorsanız Windows 11'i tercih edebilirsiniz."
+            },
+            {
+                question: "oyunlarda kasma neden olur",
+                answer: "Oyunlarda kasma; düşük FPS, yetersiz RAM, eski sürücüler, aşırı ısınma, arka planda çalışan uygulamalar veya yetersiz güç kaynağından kaynaklanabilir. Sorunu tespit etmek için sıcaklık, FPS ve CPU/GPU kullanımını izlemek faydalı olacaktır."
+            },
+            {
+                question: "overclock nedir",
+                answer: "Overclock, bileşenleri fabrika çıkışı hızlarının üzerinde çalıştırmaktır. Daha yüksek performans sağlar ancak daha fazla ısınma, güç tüketimi ve donanım ömründe azalmaya neden olabilir. Dikkatli yapılması ve yeterli soğutma gerektirir."
+            },
+            // YENİ KARŞILAŞTIRMA SORULARI
+            {
+                question: "rtx 3060 vs 4060",
+                answer: "RTX 3060 vs RTX 4060 karşılaştırması:\n\n• RTX 3060: 12GB VRAM, daha iyi 1440p performansı, daha olgun sürücüler\n• RTX 4060: 8GB VRAM, DLSS 3 desteği, daha iyi enerji verimliliği, daha yeni mimari\n\nRTX 4060, DLSS 3 sayesinde bazı oyunlarda daha yüksek FPS sunar, ancak 8GB VRAM gelecek oyunlar için sınırlı olabilir. RTX 3060 ise daha fazla VRAM ile daha uzun vadeli bir çözüm olabilir."
+            },
+            {
+                question: "rx 6600 vs rx 7600",
+                answer: "RX 6600 vs RX 7600 karşılaştırması:\n\n• RX 6600: Mükemmel fiyat/performans, 8GB VRAM, olgun sürücüler\n• RX 7600: Daha yeni RDNA 3 mimarisi, daha iyi enerji verimliliği, gelişmiş medya motoru\n\nRX 7600, RX 6600'e göre yaklaşık %15-20 daha fazla performans sunar. Fiyat farkı performans artışına değiyorsa RX 7600, bütçe öncelikliyse RX 6600 tercih edilebilir."
+            },
+            {
+                question: "i5 13400 vs ryzen 5 5600x",
+                answer: "i5-13400 vs Ryzen 5 5600X karşılaştırması:\n\n• i5-13400: 10 çekirdek (6P+4E), daha yeni mimari, entegre grafik, DDR5 desteği\n• Ryzen 5 5600X: 6 çekirdek, daha olgun platform, daha uygun fiyatlı anakartlar\n\ni5-13400 çoklu çekirdek performansında daha iyidir ve entegre grafiğe sahiptir. Ryzen 5 5600X ise daha uygun fiyatlı bir sistem kurmak isteyenler için iyi bir seçenektir."
+            },
+            {
+                question: "rtx 4070 vs rx 7800 xt",
+                answer: "RTX 4070 vs RX 7800 XT karşılaştırması:\n\n• RTX 4070: DLSS 3 ve Frame Generation, daha iyi ray tracing, NVIDIA Broadcast özellikleri\n• RX 7800 XT: Daha fazla VRAM (16GB), daha geniş bellek arabirimi, daha uygun fiyat\n\n1440p gaming için her ikisi de mükemmel seçeneklerdir. Ray tracing ve DLSS önemliyse RTX 4070, daha fazla VRAM ve daha iyi fiyat/performans istiyorsanız RX 7800 XT tercih edilebilir."
+            },
+            {
+                question: "ddr4 vs ddr5",
+                answer: "DDR4 vs DDR5 karşılaştırması:\n\n• DDR4: Daha olgun, daha uygun fiyatlı, düşük gecikme\n• DDR5: Daha yüksek hız, daha yüksek bant genişliği, daha iyi enerji verimliliği\n\nDDR5, özellikle entegre grafikli işlemcilerde ve profesyonel uygulamalarda belirgin performans avantajı sağlar. Ancak DDR4 hala çoğu oyun ve günlük kullanım için yeterli performans sunar ve daha uygun fiyatlıdır."
+            }
+        ];
+
+        // Sayfa yüklendiğinde çalışacak fonksiyon
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hoşgeldin animasyonunu göster
+            const welcomeAnimation = document.getElementById('welcome-animation');
+            const container = document.querySelector('.container');
+            
+            // 3 saniye sonra hoşgeldin animasyonunu kapat ve ana içeriği göster
+            setTimeout(() => {
+                welcomeAnimation.style.display = 'none';
+                container.style.display = 'block';
+                
+                // Ana içerik gösterildikten sonra ilk mesajı ekle
+                setTimeout(() => {
+                    addMessageToChat("Merhaba! Hoşgeldiniz. Ben Mera Beta 0.1, PC bileşenleri hakkında sorularınızı yanıtlayabilen bir yapay zeka asistanıyım. Size nasıl yardımcı olabilirim?", 'ai');
+                }, 300);
+            }, 3000);
+            
+            const userInput = document.getElementById('user-input');
+            const sendBtn = document.getElementById('send-btn');
+            const chatBox = document.getElementById('chat-box');
+            const allQuestionsBtn = document.getElementById('all-questions-btn');
+            const modal = document.getElementById('questions-modal');
+            const closeBtn = document.querySelector('.close');
+            const questionsList = document.getElementById('questions-list');
+            
+            // Tüm sorular modalını açma/kapama
+            allQuestionsBtn.addEventListener('click', function() {
+                modal.style.display = 'block';
+                populateQuestionsList();
+            });
+            
+            closeBtn.addEventListener('click', function() {
+                modal.style.display = 'none';
+            });
+            
+            window.addEventListener('click', function(event) {
+                if (event.target == modal) {
+                    modal.style.display = 'none';
+                }
+            });
+            
+            // Soru listesini doldur - TÜM SORULAR İÇİN DÜZELTME
+            function populateQuestionsList() {
+                questionsList.innerHTML = '';
+                knowledgeBase.forEach(item => {
+                    const questionItem = document.createElement('div');
+                    questionItem.classList.add('question-item');
+                    questionItem.textContent = item.question;
+                    questionItem.addEventListener('click', function() {
+                        userInput.value = item.question;
+                        modal.style.display = 'none';
+                        handleUserMessage();
+                    });
+                    questionsList.appendChild(questionItem);
+                });
+            }
+            
+            // Gönder butonuna tıklama olayı
+            sendBtn.addEventListener('click', handleUserMessage);
+            
+            // Enter tuşuna basma olayı
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleUserMessage();
+                }
+            });
+            
+            function handleUserMessage() {
+                const message = userInput.value.trim();
+                if (message === '') return;
+                
+                // Gönder butonunda yükleme animasyonunu göster
+                const btnText = sendBtn.querySelector('.btn-text');
+                const btnLoading = sendBtn.querySelector('.btn-loading');
+                btnText.style.display = 'none';
+                btnLoading.style.display = 'block';
+                
+                // Kullanıcı mesajını sohbet kutusuna ekle
+                addMessageToChat(message, 'user');
+                
+                // Yapay zeka yanıtını al
+                const response = getAIResponse(message);
+                
+                // Yanıtı gecikmeli olarak sohbet kutusuna ekle (doğal hissettirmek için)
+                setTimeout(() => {
+                    addMessageToChat(response, 'ai');
+                    
+                    // Yükleme animasyonunu kapat
+                    btnText.style.display = 'block';
+                    btnLoading.style.display = 'none';
+                    
+                    // Sohbet kutusunu en aşağı kaydır
+                    chatBox.scrollTop = chatBox.scrollHeight;
+                }, 1500);
+                
+                // Giriş alanını temizle
+                userInput.value = '';
+            }
+            
+            function addMessageToChat(message, sender) {
+                const messageElement = document.createElement('div');
+                messageElement.classList.add('message');
+                messageElement.classList.add(sender + '-message');
+                
+                const messageHeader = document.createElement('div');
+                messageHeader.classList.add('message-header');
+                messageHeader.textContent = sender === 'user' ? 'Siz' : 'Mera Beta 0.1';
+                
+                const messageText = document.createElement('p');
+                messageText.textContent = message;
+                
+                messageElement.appendChild(messageHeader);
+                messageElement.appendChild(messageText);
+                chatBox.appendChild(messageElement);
+                
+                // Sohbet kutusunu en aşağı kaydır
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+            
+            function getAIResponse(userMessage) {
+                // Gelen mesajı küçük harfe çevir ve soru işaretlerini kaldır
+                const normalizedMessage = userMessage.toLowerCase().replace('?', '').trim();
+                
+                // Bilgi tabanında eşleşen bir soru var mı kontrol et
+                for (const item of knowledgeBase) {
+                    if (normalizedMessage.includes(item.question)) {
+                        return item.answer;
+                    }
+                }
+                
+                // Bazı basit selamlama durumları
+                if (normalizedMessage.includes('merhaba') || normalizedMessage.includes('selam') || normalizedMessage.includes('hello') || normalizedMessage.includes('hi')) {
+                    return "Merhaba! Size PC bileşenleri hakkında nasıl yardımcı olabilirim? Hangi bileşenler hakkında bilgi almak istersiniz?";
+                }
+                
+                if (normalizedMessage.includes('teşekkür') || normalizedMessage.includes('sağ ol') || normalizedMessage.includes('thanks')) {
+                    return "Rica ederim! Başka bir konuda daha yardımcı olabilirim. Sorularınızı bekliyorum!";
+                }
+                
+                if (normalizedMessage.includes('günaydın')) {
+                    return "Günaydın! PC bileşenleri hakkında size nasıl yardımcı olabilirim?";
+                }
+                
+                if (normalizedMessage.includes('iyi geceler')) {
+                    return "İyi geceler! Yarın görüşmek üzere, sorularınızı bekliyorum.";
+                }
+                
+                // Eğer eşleşme bulunamazsa
+                return "Üzgünüm, bu sorunuzu anlayamadım. Lütfen başka bir şekilde sorun veya başka bir PC bileşeni konusu hakkında soru sorun. 'Tüm Sorular' butonuna tıklayarak sorabileceğiniz soruları görebilirsiniz.";
+            }
+        });
+    </script>
+</body>
+</html>
